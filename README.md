@@ -12,8 +12,8 @@ habits, and move in a chosen direction** — and to *feel* that progress as iden
 
 Tzafon v2.0.0 was a re-platform of **TaskManager v1.1.0** (a React/Firestore web app) onto native
 Android under a new name. It inherited v1.1.0's behavioural and design spec — including its full
-recurrence engine — but **not** its data: it stands up a fresh, local-first store. Since v2.1.0 it
-ships one minor version per batch of feature requests; v2.13.0 is the Task Editor Redesign.
+recurrence engine — but **not** its data: it stands up a fresh, local-first store. v2.1.0 – v2.12.0
+each delivered a batch of the owner's feature requests; v2.13.0 is the Task Editor Redesign.
 
 ## Design philosophy
 
@@ -125,6 +125,6 @@ version from that JSON and migrates it for real.
 | [`CONTEXT.md`](CONTEXT.md) · [`docs/adr/`](docs/adr/) | The domain glossary, and the architecture decision records. |
 | [`PLAN.md`](PLAN.md) | The v2.0.0 build plan — Room schema, architecture, design-system mapping. |
 | [`CLAUDE.md`](CLAUDE.md) | Agent and build conventions, toolchain notes, where the repo stands. |
-| [`feature-requests/`](feature-requests/) | The owner's feature-request log and the automated Groom → Build → Promote pipeline (`README.md` there). |
+| [`docs/history/feature-requests.md`](docs/history/feature-requests.md) | Archive of the feature requests behind v2.1.0 – v2.12.0, cited by the requirements documents. The automated pipeline that built from them was removed in December 2026. |
 | [`Gamification Research.md`](Gamification%20Research.md) · [`Theme System Research.md`](Theme%20System%20Research.md) | Research base behind the design principles. |
 | `task-manager/` | The Claude Design handoff (HTML/JSX source + screenshots). |

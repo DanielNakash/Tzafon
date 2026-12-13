@@ -1,37 +1,20 @@
-# Tzafon — Feature Requests (inbox)
+# Tzafon — feature-request log (archive)
 
-This is the **only file you edit by hand**. Append a request block, set `status: new`, save.
-The automation does the rest (see `feature-requests/README.md`).
+This is the record of the plain-language feature requests behind **v2.1.0 – v2.12.0**. They were
+fed through an automated Groom → Build → Promote pipeline, which was **removed in December 2026**.
+Nothing reads this file any more; it is kept because the `v2.1.0` … `v2.12.0 Requirements.md`
+documents cite these request ids (`FR-YYYY-MM-DD-x`) as their sources.
 
-**Pipeline switch:** to pause all automation, change the line below to `pipeline: paused`.
+How to read an entry: `status:` was `new` → `groomed` (requirements written) → `implemented`
+(shipped), or `rejected`. `target:` is the version it was groomed into, `implemented:` the version
+and commit that shipped it, and `requirements:` the requirement codes that delivered it.
+"(pending)" means the commit was never filled in.
 
-pipeline: active
-
----
-
-## How to add a request
-
-Copy the template, give it a unique id (`FR-YYYY-MM-DD-x`), write a plain-language
-description of what you want. Leave the `(auto)` fields alone — the groomer/builder fill them.
-
-```
-## FR-2026-07-08-a
-status: new
-target: (auto)
-requested: 2026-07-08
-implemented: (auto)
-requirements: (auto)
-
-<one or more sentences describing the feature in your own words>
-```
-
-Status lifecycle: `new` → `groomed` (requirements written) → `implemented` (shipped in a version).
-A request that conflicts with a locked decision (e.g. gamification, `DM-NOT`) is set `rejected`
-with a `reason:` line and never built.
+v2.13.0 (Task Editor Redesign) did not come from this log; see wayfinder map
+[#1](https://github.com/DanielNakash/Tzafon/issues/1).
 
 ---
 
-<!-- Add requests below this line. -->
 ## FR-2026-07-10-a
 status: implemented
 target: 2.1.0
@@ -375,3 +358,18 @@ implemented: 2.12.0 / (pending)
 requirements: FR-CAPTURE-3, FR-PLAN-7
 While in a task quick add form, identify text in the form HH:MM in the end of the task's title, as a time for the cue to be set.
 When done in Planning View, this will also set the To Do Date to today.
+
+---
+
+## Open when the pipeline was removed
+
+These two were written into the owner's local copy of the inbox on 2026-09-25 and never groomed
+or built. They are copied here so they are not lost.
+
+## FR-2026-09-25-a
+status: new (never groomed)
+Bug Fix: A test for "Planning search (FR-PLAN-6)" failed - Criterion 13: after going to Habits and back, the search text is still there and still filtering. It should be empty. Please fix this.
+
+## FR-2026-09-25-b
+status: new (never groomed)
+When a timed reminder is set, check if the app has notifications permissions that allow it to send the notificaion. If not, prompt the user to allow notification for the app, calling on Android's promoting for that.

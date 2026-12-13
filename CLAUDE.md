@@ -4,67 +4,39 @@ Tzafon (צפון, "north") is a native Android task/intention manager by **The F
 Kotlin + Jetpack Compose, Material 3, "Den"-themed.
 
 v2.0.0 was a one-shot build of a frozen spec (milestones `M0`→`M9`) — **that phase is over and its
-roadmap is history.** Since v2.1.0 the app ships **one minor version per batch of user feature
-requests**, through the automated pipeline below. Work the pipeline, not the milestone roadmap.
+roadmap is history.** v2.1.0 – v2.12.0 were then built from the owner's feature requests by an
+automated Groom → Build → Promote pipeline; **that pipeline was removed in December 2026** (its
+request log survives as `docs/history/feature-requests.md`). v2.13.0 was built outside it, from the
+wayfinder map [#1](https://github.com/DanielNakash/Tzafon/issues/1): a GitHub issue labelled
+`wayfinder:map` whose sub-issues are tickets, worked one per session with `/wayfinder <map> [ticket]`
+(`docs/agents/issue-tracker.md`). Inside a map, its Notes and tickets are the plan.
 
-The exception is a **wayfinder map**: a GitHub issue labelled `wayfinder:map` whose sub-issues are
-tickets, worked one per session with `/wayfinder <map> [ticket]` (`docs/agents/issue-tracker.md`).
-A map whose Notes say it *carries execution* builds a version itself, outside the pipeline — that
-is how v2.13.0 was made. Inside a map, its Notes and tickets are the plan.
+**How new work is planned after v2.13.0 is not settled yet.** Don't recreate the old pipeline (no
+scheduled jobs, no request inbox, no `/groom-requests`, `/build-next-version` or `/promote`): ask the
+owner, and work from GitHub issues and the requirements documents meanwhile.
 
 ## Where the repo stands
 
 | | |
 |---|---|
-| **Latest promoted** | **v2.12.0** — tag `v2.12.0`, `versionName "2.12.0"` / `versionCode 13`, promoted 2026-09-25. This is what `main` and `origin` carry. |
-| **Built, awaiting verification** | **v2.13.0** (Task Editor Redesign) — `versionName "2.13.0"` / `versionCode 14`, built 2026-10-11 on **`task-editor-redesign`** (pushed) **outside the pipeline**, via the wayfinder map [#1](https://github.com/DanielNakash/Tzafon/issues/1). Untagged; the APK is `feature-requests/releases/Tzafon-2.13.0.apk` (local). The owner verifies it with Claude, then decides the merge to `main`, the `v2.13.0` tag and unpausing — **not** through `/promote`. `release/2.13.0` is stale at M3. |
-| **Pipeline** | **`paused`** on purpose (`FEATURE_REQUESTS.md`) until the owner says otherwise, so the groomer can't claim v2.13.0. The queued requests then target v2.14.0+. |
+| **Latest on `main`** | **v2.12.0** — tag `v2.12.0`, `versionName "2.12.0"` / `versionCode 13`, merged 2026-09-25. |
+| **Built, awaiting verification** | **v2.13.0** (Task Editor Redesign) — `versionName "2.13.0"` / `versionCode 14`, built 2026-10-11 on **`task-editor-redesign`** (pushed). Untagged. The owner verifies it on a device, then decides the merge to `main` and the `v2.13.0` tag. A local `release/2.13.0` branch on the owner's Mac is stale (stops before M4); ignore it. |
 | **Full history** | `CHANGELOG.md` — every shipped version in user-facing language, each bullet citing its requirement code |
 
-> **The remote is not the whole truth.** A finished build lives only on the machine that built it
-> until `/promote` pushes it — the `release/*` branch, the `v*` tag, and the APK in
-> `feature-requests/releases/` (git-ignored) are all local. A session in a fresh clone (Claude Code
-> on the web, a new checkout) will therefore read a frontier one or more versions behind, and will
-> see shipped requests still marked `groomed`. Say which you're looking at.
-
-This table ages. **Re-derive the frontier at the start of a session** rather than trusting it:
-`git tag | sort -V | tail -1` and `git ls-remote --tags origin` (a local-only tag is an
-unpromoted release), then `grep -n '^status:' feature-requests/FEATURE_REQUESTS.md`
-(statuses: `new` → `groomed` → `implemented`, or `rejected`) and `ls feature-requests/releases/`.
-
-## The pipeline — Groom → Build → Promote
-
-The owner's only manual authoring job is appending a plain-language block to
-`feature-requests/FEATURE_REQUESTS.md` with `status: new`. Everything downstream is automated:
-
-| Step | Command | Cadence / where | What it does |
-|---|---|---|---|
-| **Groom** | `/groom-requests` | hourly, launchd, text-only | `status: new` requests → coded requirements in `v<next-minor> Requirements.md`; flips them to `groomed`; commits to `main`. |
-| **Build** | `/build-next-version` | daily 03:00, launchd, needs SDK + emulator + keystore | Implements the lowest groomed version milestone-by-milestone on a `release/<target>` branch, runs tests, bumps `versionName`/`versionCode`, prepends the `CHANGELOG.md` entry, builds the signed release APK, marks requests `implemented`, **tags `v<target>` — and stops. It never merges to `main`.** |
-| **Promote** | `/promote <version>` | owner, after on-device verification | Fast-forwards `main` to the tag, refreshes the frontier table above, pushes `main` (release + doc commit) and the tag, deletes the `release/*` branch. |
-
-Guardrails worth knowing before you touch any of it:
-
-- **Pause switch** — `pipeline: paused` in `FEATURE_REQUESTS.md` makes both jobs no-op.
-- **Release serialization** — the builder refuses to start version N+1 while N's tag is not yet an
-  ancestor of `main` (it logs `BUILD blocked unmerged-release`). So an unpromoted release **stalls
-  the whole pipeline**: newly groomed work just queues up. A pipeline that has gone quiet usually
-  means a built-but-unpromoted version, not a bug — check for a local `release/*` branch first.
-- **Account pin** — both jobs run `feature-requests/scripts/assert-account.sh` first and stop if the
-  session isn't the pinned Claude account. Never work around it, re-pin, or edit `.pipeline-account`.
-- **Merge gate** — `main` only ever moves by the owner's `/promote`.
-- **Fail-safe** — a red build leaves requests `groomed` and does not tag.
-
-Full contract: `feature-requests/README.md`. The step-by-step logic lives in `.claude/commands/`
-(`groom-requests.md`, `build-next-version.md`, `promote.md`) — read the one you're executing.
+This table ages. **Re-derive it at the start of a session** rather than trusting it:
+`git tag | sort -V | tail -1`, `git ls-remote --tags origin` (a local-only tag was never pushed),
+`git branch -a`, and `versionName` in `android/app/build.gradle.kts` on the branch you are on.
+Built APKs are git-ignored and live only on the machine that built them.
 
 ## Authoritative sources (read before coding)
 
 - **`v2.0.0 Requirements.md`** — the **baseline contract**: the data model (`DM-*`), the original
   functional surface (`FR-*`), non-functional requirements (`NFR-*`), out-of-scope in §10.
-- **`v2.1.0` … `v2.13.0 Requirements.md`** — one **delta doc per version**, auto-groomed from user
-  requests (v2.13.0's was written from its wayfinder map). They add new codes and **refine existing ones**; for any code, the *newest* doc that
-  touches it wins. Each section cites its source request id and carries acceptance criteria.
+- **`v2.1.0` … `v2.13.0 Requirements.md`** — one **delta doc per version**. v2.1.0 – v2.12.0 were
+  groomed from the owner's feature requests, and each section cites its source request id
+  (`FR-YYYY-MM-DD-x`, see `docs/history/feature-requests.md`); v2.13.0's was written from its
+  wayfinder map. They add new codes and **refine existing ones**; for any code, the *newest* doc
+  that touches it wins. Each section carries acceptance criteria.
   Before changing behaviour in an area, grep that area's code across the docs in version order —
   e.g. `grep -n 'FR-NAV-9' v2.*Requirements.md`.
 - **`PLAN.md`** — Room schema, architecture, and the Den → Compose design-system mapping. Still
@@ -91,8 +63,8 @@ STATUS, TODAY` (FR); `ATTR, CUE, EXPORT, FOCUS, GOAL, HABIT, NOT, PREF, REL, REV
 ## Locked decisions (do not revisit)
 
 - Native Android; `applicationId com.thefoxworks.tzafon`. **compileSdk 37, targetSdk 36, minSdk 26.**
-- **No streaks / points / badges / adherence %** anywhere (`DM-NOT`, `DEC-2/3/4`). The groomer
-  *rejects* requests that reintroduce gamification rather than building them.
+- **No streaks / points / badges / adherence %** anywhere (`DM-NOT`, `DEC-2/3/4`). A request that
+  reintroduces gamification is declined, not built.
 - **Room is the device's source of truth**, behind repository interfaces. The app is fully usable
   offline (`NFR-OFFLINE-1`); Firestore is a **mirror**, never the store.
 - **Firebase is in — no longer deferred.** M9b landed Auth (Google sign-in via Credential Manager)
@@ -112,7 +84,7 @@ STATUS, TODAY` (FR); `ATTR, CUE, EXPORT, FOCUS, GOAL, HABIT, NOT, PREF, REL, REV
 `android/app/src/main/kotlin/com/thefoxworks/tzafon/`
 
 ```
-MainActivity.kt      the NavHost and every route (tabs + alltasks/backlog/review/settings/about/editor)
+MainActivity.kt      the NavHost and every route (welcome gate, tabs, alltasks/backlog/review/settings/about/editor)
 TzafonApp.kt         Application + AppContainer (manual DI), notification top-up, sync gating
 domain/  model/      entities, repository interfaces, StateMachine, AuthRepository
          recurrence/ the Kotlin engine (oracle parity)
@@ -153,8 +125,7 @@ ui/      today/ planning/ habits/ directions/ journey/   ← the five bottom-nav
 
 Only these command prefixes run without a permission prompt (see `.claude/settings.json`):
 `adb`, `emulator`, `./gradlew` (bare or `JAVA_HOME=… ./gradlew`), `sdkmanager`, `avdmanager`,
-`keytool -list`, `cd`, `sleep`, `grep`, `git`, `cp`, `mkdir`, `sips`, and
-`zsh feature-requests/scripts/assert-account.sh*`.
+`keytool -list`, `cd`, `sleep`, `grep`, `git`, `cp`, `mkdir` and `sips`.
 
 - `adb`, `emulator`, and `./gradlew` are already on PATH (`env.PATH` in settings.json). Call them
   as **bare commands** — NEVER prepend `export PATH=...`.
@@ -164,8 +135,7 @@ Only these command prefixes run without a permission prompt (see `.claude/settin
 - Don't wrap commands in `echo … &&` or trailing `&& echo OK`; check the tool's exit code/output
   instead. `export` and `echo` are deliberately NOT allow-listed.
 - Need a prefix outside the list above? Expect a prompt — that's intended. In a **headless** run
-  (`claude -p`, i.e. the launchd jobs) there is no prompt to answer: an un-allow-listed command is
-  **denied**. Allow-list it first, or the scheduled run fails.
+  (`claude -p`) there is no prompt to answer: an un-allow-listed command is **denied**.
 
 ## Toolchain (already set up — don't rediscover)
 
@@ -179,11 +149,11 @@ Only these command prefixes run without a permission prompt (see `.claude/settin
 - The app module is **`android/app/build.gradle.kts`** (Kotlin DSL) — that's where `versionName` /
   `versionCode` are bumped.
 - Git-ignored and never committed: `android/app/google-services.json`, `android/keystore.properties`,
-  `*.jks`, built APKs, `PIPELINE_LOG.md`. A fresh checkout builds debug fine and falls back to an
+  `*.jks`, built APKs. A fresh checkout builds debug fine and falls back to an
   unsigned release.
 - **Sessions without the toolchain** (e.g. Claude Code on the web) have no SDK, emulator or
-  keystore — the build/verify loop below simply doesn't apply. Grooming, requirements, docs and
-  code reading are fine there; don't fake a verification you couldn't run.
+  keystore — the build/verify loop below simply doesn't apply. Requirements, docs and code
+  reading are fine there; don't fake a verification you couldn't run.
 
 ## Build / verify loop (run after every meaningful change; each line = separate Bash call)
 
@@ -193,7 +163,7 @@ Only these command prefixes run without a permission prompt (see `.claude/settin
 4. `adb exec-out screencap -p > /tmp/tz.png` — then **downscale before viewing**:
    `sips -Z 1600 /tmp/tz.png` (separate Bash call; macOS-only). The Pixel_8 renders at 1080×2400;
    the raw 2400px height trips the API's many-image 2000px-per-edge cap and silently
-   kills a headless run (this is what crashed the 2026-07-13 build). `sips -Z 1600`
+   kills a long-running session (this is what crashed a 2026-07-13 build). `sips -Z 1600`
    shrinks the long edge in place, faithfully — real Pixel-8 layout, just fewer pixels.
    Then view `/tmp/tz.png` and compare vs design/screenshots.
 5. `adb shell input tap X Y` to exercise interactions, then re-screenshot (step 4, downscale again).
@@ -226,25 +196,24 @@ outcomes against the design; don't screenshot what a log line already proves.
 
 ## Working a version (interactive)
 
-Same loop the builder runs, minus the branch/tag ceremony you don't want by hand:
-
 1. Read `v<target> Requirements.md` end to end — scope (§1), the requirement sections, acceptance
    criteria (§5), and the `## Milestones` list.
 2. Implement **milestone by milestone, in order, without approval gates**, per-change: implement →
    tests → `assembleDebug` → install → launch → screenshot vs design → logcat check.
 3. **Commit per milestone**, referencing the milestone and its codes — the house style is
    `feat(v2.11.0 M2): FR-EDITOR-1 serves-before-cue field order`, and `fix(…)` / `docs(…)` /
-   `chore(pipeline): …` as appropriate.
+   `chore(…)` as appropriate.
 4. Only stop for a genuine blocker or an unresolvable design-vs-spec contradiction.
 
-Never merge to `main` yourself, never tag a version you didn't build end to end, and never edit
-another request's `status:`/`implemented:`/`requirements:` fields — those are the pipeline's ledger.
+Before a version is done, bump `versionName` / `versionCode` in `android/app/build.gradle.kts` and
+prepend its `CHANGELOG.md` entry. Never merge to `main` and never push a `v*` tag yourself: both
+are the owner's call, after on-device verification.
 
 ## Agent skills
 
 ### Issue tracker
 
-GitHub Issues on `DanielNakash/Tzafon` via `gh` — separate from the owner's `FEATURE_REQUESTS.md` pipeline, which stays the source for shipped work. See `docs/agents/issue-tracker.md`.
+GitHub Issues on `DanielNakash/Tzafon` via `gh`, including wayfinder maps. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
