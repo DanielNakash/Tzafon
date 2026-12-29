@@ -28,3 +28,6 @@
 -dontwarn com.google.gson.**
 
 # Firebase, Credential Manager and googleid ship their own consumer rules.
+
+# v2.14.0 — Glance creates a widget's action callbacks by class name.
+-keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }

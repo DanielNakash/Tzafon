@@ -82,13 +82,16 @@ class StatusChanges(
 
     /**
      * Apply [target] to the task and raise its toast. [scope] is the answer
-     * to StateMachine.askFor, where the sheet asked.
+     * to StateMachine.askFor, where the sheet asked. [quiet] is a change made
+     * outside the app (the widget, FR-WIDGET-2.1): no toast waits for the next
+     * opening, and the toast it would have replaced goes too.
      */
     suspend fun change(
         taskId: String,
         target: TaskState,
         habitAmount: Double? = null,
         scope: StatusScope = StatusScope.THIS_ONE,
+        quiet: Boolean = false,
     ) = lock.withLock {
         val day = today()
         val before = tasks.statusSnapshot(taskId) ?: return@withLock
@@ -100,6 +103,12 @@ class StatusChanges(
         tasks.setState(taskId, target, day, habitAmount, scope)
         val after = tasks.getTask(taskId)
         if (before.task.state == TaskState.OPEN && target == TaskState.DONE) onDone()
+
+        if (quiet) {
+            ticket = null
+            _toast.value = null
+            return@withLock
+        }
 
         val seriesChange = StatusUndo.seriesChange(fx)
         val doneNow = target == TaskState.DONE && before.task.state != TaskState.DONE

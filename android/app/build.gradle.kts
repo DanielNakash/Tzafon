@@ -22,8 +22,8 @@ android {
         applicationId = "com.thefoxworks.tzafon"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "2.13.0"
+        versionCode = 15
+        versionName = "2.14.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -86,6 +86,9 @@ dependencies {
 
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime.ktx)
+
+    // FR-WIDGET — the Today home-screen widget
+    implementation(libs.androidx.glance.appwidget)
 
     // Firebase Auth + Firestore sync (M9b) — offline-first mirror over Room
     implementation(platform(libs.firebase.bom))

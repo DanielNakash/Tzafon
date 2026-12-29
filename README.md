@@ -5,7 +5,7 @@ thesis: the app is a compass that keeps you pointed at a chosen direction, wirin
 down to today's action. It is built to help one person **plan things, actually do them, hold
 habits, and move in a chosen direction** — and to *feel* that progress as identity, not score.
 
-- **Version:** 2.13.0 (built, awaiting the owner's verification; 2.12.0 is the latest promoted) — see [`CHANGELOG.md`](CHANGELOG.md)
+- **Version:** 2.14.0 (built on `today-widget`, awaiting the owner's verification; 2.13.0 is approved and in use) — see [`CHANGELOG.md`](CHANGELOG.md)
 - **Platform:** Native Android — Kotlin + Jetpack Compose, Material 3 ("Den" theme)
 - **Application ID:** `com.thefoxworks.tzafon` (brand: *The Fox Works*)
 - **SDK levels:** compileSdk 37 · targetSdk 36 · minSdk 26
@@ -13,7 +13,7 @@ habits, and move in a chosen direction** — and to *feel* that progress as iden
 Tzafon v2.0.0 was a re-platform of **TaskManager v1.1.0** (a React/Firestore web app) onto native
 Android under a new name. It inherited v1.1.0's behavioural and design spec — including its full
 recurrence engine — but **not** its data: it stands up a fresh, local-first store. Since v2.1.0 it
-ships one minor version per batch of feature requests; v2.13.0 is the Task Editor Redesign.
+ships one minor version per batch of feature requests; v2.13.0 is the Task Editor Redesign, v2.14.0 the Today widget.
 
 ## Design philosophy
 
@@ -40,6 +40,7 @@ non-punitive: one miss is normal, and themes are designed so you can't fail them
 - **Themes + Directions hub** — the "north" layer: chosen life directions that bridge to action.
 - **Review + Focus loops** — weekly/monthly reflection and re-planning.
 - **Journey** — an identity mirror that reflects progress back as who you're becoming.
+- **Today widget** — today's open tasks on the home screen, with done and open.
 - **Notifications** — cue-driven, local.
 - **Five palettes**, week start and other per-device settings; JSON export / import.
 - **Google sign-in + sync** — required since v2.7.0; the phone stays fully usable offline.
@@ -120,7 +121,7 @@ version from that JSON and migrates it for real.
 | File | What it is |
 |---|---|
 | [`v2.0.0 Requirements.md`](v2.0.0%20Requirements.md) | The baseline contract — data model (`DM-*`), functional (`FR-*`) and non-functional (`NFR-*`) requirements, out-of-scope. |
-| `v2.1.0` … [`v2.13.0 Requirements.md`](v2.13.0%20Requirements.md) | One delta document per version: new codes, refinements of existing ones, acceptance criteria and milestones. For any code, the newest document that touches it wins. |
+| `v2.1.0` … [`v2.14.0 Requirements.md`](v2.14.0%20Requirements.md) | One delta document per version: new codes, refinements of existing ones, acceptance criteria and milestones. For any code, the newest document that touches it wins. |
 | [`CHANGELOG.md`](CHANGELOG.md) | What shipped in each version, in user-facing language, citing requirement codes. |
 | [`CONTEXT.md`](CONTEXT.md) · [`docs/adr/`](docs/adr/) | The domain glossary, and the architecture decision records. |
 | [`PLAN.md`](PLAN.md) | The v2.0.0 build plan — Room schema, architecture, design-system mapping. |

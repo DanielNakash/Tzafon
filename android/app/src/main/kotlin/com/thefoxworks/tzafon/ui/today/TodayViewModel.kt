@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thefoxworks.tzafon.data.settings.SettingsStore
 import com.thefoxworks.tzafon.domain.action.ActionLogic
+import com.thefoxworks.tzafon.domain.action.TodayLists
 import com.thefoxworks.tzafon.domain.dates.Dates
 import com.thefoxworks.tzafon.domain.model.Goal
 import com.thefoxworks.tzafon.domain.model.GoalRepository
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import java.time.ZoneId
 
 data class TodayUiState(
@@ -79,15 +79,8 @@ class TodayViewModel(
         refs: Refs,
     ): TodayUiState {
         val today = Dates.todayIso()
-        val zone = ZoneId.systemDefault()
-        val dayStart = LocalDate.parse(today).atStartOfDay(zone).toInstant().toEpochMilli()
-        val dayEnd = LocalDate.parse(today).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1
-
-        val open = tasks.filter { ActionLogic.isTodayTask(it, today) }
-        val focus = ActionLogic.todayOrder(open.filter { ActionLogic.isFocusToday(it, today) })
-        val also = ActionLogic.todayOrder(open.filterNot { ActionLogic.isFocusToday(it, today) })
-        val done = tasks.filter { ActionLogic.isDoneToday(it, today, dayStart, dayEnd) }
-            .sortedByDescending { it.completedAt ?: 0 }
+        val lists = TodayLists.of(tasks, today, ZoneId.systemDefault())
+        val focus = lists.focus
         val slipped = ActionLogic.slippedCount(tasks, today)
 
         // the weekly strip: priorities set at Review that aren't already on today
@@ -106,15 +99,15 @@ class TodayViewModel(
         return TodayUiState(
             today = today,
             focus = focus,
-            alsoToday = also,
+            alsoToday = lists.also,
             weekPriorities = weekPriorities,
-            doneToday = done,
-            doneCount = done.size,
-            totalCount = open.size + done.size,
+            doneToday = lists.done,
+            doneCount = lists.doneCount,
+            totalCount = lists.totalCount,
             slippedCount = slipped,
             showSlippage = slipped > 0 && slipDismissed != today,
             // FR-TODAY-5: static threshold; never nags alongside the focus cap
-            showOverload = ActionLogic.isOverloaded(open.size) && overDismissed != today && focus.size <= 3,
+            showOverload = ActionLogic.isOverloaded(lists.openCount) && overDismissed != today && focus.size <= 3,
             habitsById = refs.habits.associateBy { it.id },
             goalsById = refs.goals.associateBy { it.id },
             reviewInvite = invite,

@@ -34,6 +34,9 @@ import com.thefoxworks.tzafon.domain.status.StatusChanges
 import com.thefoxworks.tzafon.notify.Notify
 import com.thefoxworks.tzafon.notify.TopUpWorker
 import com.thefoxworks.tzafon.ui.status.StatusHost
+import com.thefoxworks.tzafon.ui.widget.TodayWidget
+import com.thefoxworks.tzafon.ui.widget.TodayWidgetFeed
+import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -129,6 +132,9 @@ class AppContainer(app: Application) {
      */
     val sessionHorizonDays = MutableStateFlow(Recurrence.HORIZON_DAYS)
 
+    /** FR-WIDGET-1 — what the Today widget shows, live. */
+    val todayWidgetFeed by lazy { TodayWidgetFeed(this) }
+
     // ── DM-EXPORT-1 / FR-DATA-1/2 — user data transfer (export / import) ──
     val dataExporter: DataExporter by lazy {
         DataExporter(
@@ -188,6 +194,13 @@ class TzafonApp : Application() {
             ) { _, _, _, _ -> Unit }
                 .debounce(2000)
                 .collect { TopUpWorker.runNow(this@TzafonApp) }
+        }
+
+        // FR-WIDGET-3 — redraw the Today widget whenever what it shows changes
+        appScope.launch {
+            container.todayWidgetFeed.model
+                .debounce(300)
+                .collect { TodayWidget().updateAll(this@TzafonApp) }
         }
 
         // M9b: sync runs only while signed in (offline-first — local works either way)

@@ -84,6 +84,23 @@ class StatusUndoTest {
         assertNull(changes.toast.value)
     }
 
+    /** FR-WIDGET-2.1 — a widget Done does everything but the toast. */
+    @Test
+    fun quietDone_ticksAndMoves_withoutAToast() = runBlocking {
+        seed()
+        changes.change("T2", TaskState.DONE)
+        val older = toastId()
+
+        changes.change("T1", TaskState.DONE, habitAmount = 500.0, quiet = true)
+
+        assertEquals(TaskState.DONE, task("T1").state)
+        assertEquals(62_500.0, draftTotal(), 0.0)
+        assertEquals(2, chimes)
+        assertNull(changes.toast.value)
+        changes.undo(older) // the replaced toast's Undo went with it
+        assertEquals(TaskState.DONE, task("T2").state)
+    }
+
     @Test
     fun markOpen_undoReappliesTheSameAmountWithoutAsking() = runBlocking {
         seed()

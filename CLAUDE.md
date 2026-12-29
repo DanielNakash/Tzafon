@@ -17,8 +17,9 @@ is how v2.13.0 was made. Inside a map, its Notes and tickets are the plan.
 | | |
 |---|---|
 | **Latest promoted** | **v2.12.0** — tag `v2.12.0`, `versionName "2.12.0"` / `versionCode 13`, promoted 2026-09-25. This is what `main` and `origin` carry. |
-| **Built, awaiting verification** | **v2.13.0** (Task Editor Redesign) — `versionName "2.13.0"` / `versionCode 14`, built 2026-10-11 on **`task-editor-redesign`** (pushed) **outside the pipeline**, via the wayfinder map [#1](https://github.com/DanielNakash/Tzafon/issues/1). Untagged; the APK is `feature-requests/releases/Tzafon-2.13.0.apk` (local). The owner verifies it with Claude, then decides the merge to `main`, the `v2.13.0` tag and unpausing — **not** through `/promote`. `release/2.13.0` is stale at M3. |
-| **Pipeline** | **`paused`** on purpose (`FEATURE_REQUESTS.md`) until the owner says otherwise, so the groomer can't claim v2.13.0. The queued requests then target v2.14.0+. |
+| **Approved, not merged** | **v2.13.0** (Task Editor Redesign) — `versionCode 14`, on **`task-editor-redesign`** (pushed), untagged. The owner approved it on 2026-12-29 and it is in use. |
+| **Built, awaiting verification** | **v2.14.0** (Today widget) — `versionCode 15`, built 2026-12-30 on **`today-widget`** (from `task-editor-redesign`), untagged, outside the pipeline. |
+| **Pipeline** | **Not used** — `paused` in `FEATURE_REQUESTS.md`; the owner said on 2026-12-29 not to use it. Build requested versions directly on a branch. |
 | **Full history** | `CHANGELOG.md` — every shipped version in user-facing language, each bullet citing its requirement code |
 
 > **The remote is not the whole truth.** A finished build lives only on the machine that built it
@@ -62,7 +63,7 @@ Full contract: `feature-requests/README.md`. The step-by-step logic lives in `.c
 
 - **`v2.0.0 Requirements.md`** — the **baseline contract**: the data model (`DM-*`), the original
   functional surface (`FR-*`), non-functional requirements (`NFR-*`), out-of-scope in §10.
-- **`v2.1.0` … `v2.13.0 Requirements.md`** — one **delta doc per version**, auto-groomed from user
+- **`v2.1.0` … `v2.14.0 Requirements.md`** — one **delta doc per version**, auto-groomed from user
   requests (v2.13.0's was written from its wayfinder map). They add new codes and **refine existing ones**; for any code, the *newest* doc that
   touches it wins. Each section cites its source request id and carries acceptance criteria.
   Before changing behaviour in an area, grep that area's code across the docs in version order —
@@ -85,7 +86,7 @@ Full contract: `feature-requests/README.md`. The step-by-step logic lives in `.c
 **Code conventions:** `DM-<AREA>-n` data model, `FR-<AREA>-n` functional, `NFR-<AREA>-n`
 non-functional, sub-numbered for detail (`FR-HAB-11.3`). Areas in use: `ABOUT, ALL, AUDIO, AUTH,
 BACKLOG, CAPTURE, CUE, DATA, DESIGN, DIR, EDITOR, HAB, JOURNEY, LOOP, NAV, NOTIF, PLAN, REC, SET,
-STATUS, TODAY` (FR); `ATTR, CUE, EXPORT, FOCUS, GOAL, HABIT, NOT, PREF, REL, REVIEW, TASK, THEME` (DM);
+STATUS, TODAY, WIDGET` (FR); `ATTR, CUE, EXPORT, FOCUS, GOAL, HABIT, NOT, PREF, REL, REVIEW, TASK, THEME` (DM);
 `A11Y, DATA, OFFLINE, PERF, SEC, TEST` (NFR). Every implementation item and commit cites its codes.
 
 ## Locked decisions (do not revisit)
@@ -128,6 +129,7 @@ notify/              channel, alarm scheduling, boot receiver, WorkManager top-u
 ui/      today/ planning/ habits/ directions/ journey/   ← the five bottom-nav tabs
          editor/     TaskEditorScreen (the frame) + TaskPane, TimingPane, TimingCalendar,
                      TimingRepeatCard, AlignmentPane, ScopeSheets
+         widget/     TodayWidget (Glance), its receivers, WidgetRequest (taps into the app)
          status/     TaskStatusSheet, StatusToastHost, TaskStatusControls
          alltasks/ backlog/ review/ settings/ about/ capture/ goals/ welcome/ components/ theme/ nav/
 ```
@@ -209,8 +211,8 @@ outcomes against the design; don't screenshot what a log line already proves.
 
 ## Testing (`NFR-TEST-1`)
 
-- **Unit** — `cd android && ./gradlew testDebugUnitTest`. 526 tests in 44 suites in
-  `app/src/test/kotlin/…` (as of v2.13.0), covering the recurrence oracle-parity suite
+- **Unit** — `cd android && ./gradlew testDebugUnitTest`. 534 tests in 45 suites in
+  `app/src/test/kotlin/…` (as of v2.14.0), covering the recurrence oracle-parity suite
   (`RecurrenceTest`, `RecurringDateShiftTest`), the state machine and series-scoped status, the
   editor's rules (`DraftDiffTest`, `EditScopesTest`, `CalendarRulesTest`, `RepeatCardTest`, …),
   the status sheet and undo, action logic, habit math, attribution, journey, review, notify,

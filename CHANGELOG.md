@@ -9,6 +9,20 @@ to the versioned requirements documents in the repo.
 
 ---
 
+## [2.14.0] — 2026-12-30
+
+Built from the owner's direct request, outside the feature-request pipeline; its codes
+are defined in `v2.14.0 Requirements.md`.
+
+### Added
+- **A Today widget for the home screen** (`FR-WIDGET-1`…`4`) — today's open tasks, in
+  the same order as the Today tab, with the day's done count. Tap a checkbox to mark a
+  task done, or a task to open it. If marking it done needs an amount, the app opens to
+  ask. The widget follows your colour palette and turns to the new day after midnight.
+  There is no Undo on the home screen: reopen a task from the done list on Today.
+
+---
+
 ## [2.13.0] — 2026-10-11
 
 The Task Editor Redesign. This version came from the owner's design deck and the

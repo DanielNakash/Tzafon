@@ -1,5 +1,6 @@
 package com.thefoxworks.tzafon
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,12 +11,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.thefoxworks.tzafon.domain.model.TzafonUser
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -31,6 +35,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.thefoxworks.tzafon.domain.dates.Dates
 import com.thefoxworks.tzafon.domain.model.TaskDraft
+import com.thefoxworks.tzafon.domain.model.TaskState
 import com.thefoxworks.tzafon.ui.about.AboutScreen
 import com.thefoxworks.tzafon.ui.alltasks.AllTasksScreen
 import com.thefoxworks.tzafon.ui.alltasks.AllTasksViewModel
@@ -59,6 +64,9 @@ import com.thefoxworks.tzafon.domain.model.SeriesStatus
 import com.thefoxworks.tzafon.domain.recurrence.SeriesSpec
 import com.thefoxworks.tzafon.domain.model.StatusScope
 import com.thefoxworks.tzafon.ui.status.StatusToastHost
+import com.thefoxworks.tzafon.ui.status.TaskStatusSheets
+import com.thefoxworks.tzafon.ui.status.rememberTaskStatusControls
+import com.thefoxworks.tzafon.ui.widget.WidgetRequest
 import com.thefoxworks.tzafon.ui.theme.LocalPalette
 import com.thefoxworks.tzafon.ui.theme.paletteFor
 import com.thefoxworks.tzafon.ui.theme.TzafonTheme
@@ -69,8 +77,22 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
+    /** FR-WIDGET-2 — a tap on the Today widget, until the nav has acted on it. */
+    private val widgetRequest = MutableStateFlow<WidgetRequest?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        WidgetRequest.parse(intent.dataString)?.let { widgetRequest.value = it }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // a rotation or a return from Recents carries the old intent: don't replay it
+        val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromHistory) {
+            widgetRequest.value = WidgetRequest.parse(intent.dataString)
+        }
         enableEdgeToEdge()
         val container = (application as TzafonApp).container
         setContent {
@@ -87,7 +109,7 @@ class MainActivity : ComponentActivity() {
                 LocalWeekStart provides weekStart,
             ) {
                 TzafonTheme(palette = palette) {
-                    TzafonNavHost(container)
+                    TzafonNavHost(container, widgetRequest)
                 }
             }
         }
@@ -217,7 +239,7 @@ internal fun authStartDestination(user: TzafonUser?): String =
     if (user != null) Tab.TODAY.route else "welcome"
 
 @Composable
-fun TzafonNavHost(container: AppContainer) {
+fun TzafonNavHost(container: AppContainer, widgetRequest: MutableStateFlow<WidgetRequest?>) {
     val gate by remember(container.authRepository) {
         container.authRepository.authState.map<TzafonUser?, AuthGate> { AuthGate.Ready(it) }
     }.collectAsStateWithLifecycle(initialValue = AuthGate.Loading)
@@ -227,7 +249,7 @@ fun TzafonNavHost(container: AppContainer) {
             // FR-AUTH-1.10 [DECISION] (a) — bare Den background until authState resolves.
             Box(Modifier.fillMaxSize().background(TzafonThemeBackground()))
         }
-        is AuthGate.Ready -> TzafonMainNav(container, initialUser = g.user)
+        is AuthGate.Ready -> TzafonMainNav(container, initialUser = g.user, widgetRequest = widgetRequest)
     }
 }
 
@@ -237,7 +259,11 @@ private fun TzafonThemeBackground(): androidx.compose.ui.graphics.Color =
     com.thefoxworks.tzafon.ui.theme.Tz.colors.bg
 
 @Composable
-private fun TzafonMainNav(container: AppContainer, initialUser: TzafonUser?) {
+private fun TzafonMainNav(
+    container: AppContainer,
+    initialUser: TzafonUser?,
+    widgetRequest: MutableStateFlow<WidgetRequest?>,
+) {
     val nav = rememberNavController()
     val scope = rememberCoroutineScope()
     val today = Dates.todayIso()
@@ -320,6 +346,26 @@ private fun TzafonMainNav(container: AppContainer, initialUser: TzafonUser?) {
     // v2.13.0 — the status sheet's footer and Planning's Reschedule open the editor through this
     val editorOpener: (String, Pane) -> Unit = { id, tab -> openEditor(taskId = id, tab = tab) }
     CompositionLocalProvider(LocalEditorOpener provides editorOpener) {
+        // FR-WIDGET-2 — act on a widget tap. Nothing half-edited is ever popped:
+        // a task opens on top of what's there, and Back returns to it.
+        val widgetStatus = rememberTaskStatusControls()
+        LaunchedEffect(nav) {
+            widgetRequest.filterNotNull().collect { asked ->
+                widgetRequest.value = null
+                if (container.authRepository.currentUid == null) return@collect
+                // the task may be gone, or settled, since the widget was drawn
+                val task = asked.taskId?.let { container.taskRepository.getTask(it) }
+                val top = nav.currentBackStackEntry
+                val route = top?.destination?.route.orEmpty()
+                val inEditor = route.startsWith("editor")
+                if (asked is WidgetRequest.Open && task != null) {
+                    if (!inEditor || top?.arguments?.getString("taskId") != task.id) openEditor(taskId = task.id)
+                } else {
+                    if (!inEditor && route != "review") nav.popBackStack(Tab.TODAY.route, inclusive = false)
+                    if (asked is WidgetRequest.MarkDone && task?.state == TaskState.OPEN) widgetStatus.tap(task)
+                }
+            }
+        }
         Box(Modifier.fillMaxSize()) {
             NavHost(
                 navController = nav,
@@ -563,5 +609,6 @@ private fun TzafonMainNav(container: AppContainer, initialUser: TzafonUser?) {
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
+        TaskStatusSheets(widgetStatus)
     }
 }

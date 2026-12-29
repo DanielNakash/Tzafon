@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the app's open checkbox (25dp, 7dp radius, 2dp stroke); tinted by the widget -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="25dp"
+    android:height="25dp"
+    android:viewportWidth="25"
+    android:viewportHeight="25">
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M7,1h11a6,6 0 0 1 6,6v11a6,6 0 0 1 -6,6h-11a6,6 0 0 1 -6,-6v-11a6,6 0 0 1 6,-6z" />
+</vector>
