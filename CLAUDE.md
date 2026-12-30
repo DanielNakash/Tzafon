@@ -5,7 +5,8 @@ Kotlin + Jetpack Compose, Material 3, "Den"-themed.
 
 v2.0.0 was a one-shot build of a frozen spec (milestones `M0`→`M9`) — **that phase is over and its
 roadmap is history.** Since v2.1.0 the app ships **one minor version per batch of user feature
-requests**, through the automated pipeline below. Work the pipeline, not the milestone roadmap.
+requests**, built directly on a branch. The automated pipeline described below is retired (see the
+table); don't work the milestone roadmap either.
 
 The exception is a **wayfinder map**: a GitHub issue labelled `wayfinder:map` whose sub-issues are
 tickets, worked one per session with `/wayfinder <map> [ticket]` (`docs/agents/issue-tracker.md`).
@@ -16,10 +17,8 @@ is how v2.13.0 was made. Inside a map, its Notes and tickets are the plan.
 
 | | |
 |---|---|
-| **Latest promoted** | **v2.12.0** — tag `v2.12.0`, `versionName "2.12.0"` / `versionCode 13`, promoted 2026-09-25. This is what `main` and `origin` carry. |
-| **Approved, not merged** | **v2.13.0** (Task Editor Redesign) — `versionCode 14`, on **`task-editor-redesign`** (pushed), untagged. The owner approved it on 2026-12-29 and it is in use. |
-| **Built, awaiting verification** | **v2.14.0** (Today widget) — `versionCode 15`, built 2026-12-30 on **`today-widget`** (from `task-editor-redesign`), untagged, outside the pipeline. |
-| **Pipeline** | **Not used** — `paused` in `FEATURE_REQUESTS.md`; the owner said on 2026-12-29 not to use it. Build requested versions directly on a branch. |
+| **Latest on `main`** | **v2.14.0** (Today widget) — tag `v2.14.0`, `versionName "2.14.0"` / `versionCode 15`, merged 2026-12-30 together with **v2.13.0** (Task Editor Redesign, tag `v2.13.0`, `versionCode 14`). This is what `main` and `origin` carry; nothing is awaiting a merge. |
+| **Pipeline** | **Retired** — the owner said on 2026-12-29 not to use it, and its two launchd jobs were removed from the Mac on 2026-12-30. Its files are still in the repo. Build requested versions directly on a branch; merge, tag and push only when the owner says so. |
 | **Full history** | `CHANGELOG.md` — every shipped version in user-facing language, each bullet citing its requirement code |
 
 > **The remote is not the whole truth.** A finished build lives only on the machine that built it
@@ -33,7 +32,7 @@ This table ages. **Re-derive the frontier at the start of a session** rather tha
 unpromoted release), then `grep -n '^status:' feature-requests/FEATURE_REQUESTS.md`
 (statuses: `new` → `groomed` → `implemented`, or `rejected`) and `ls feature-requests/releases/`.
 
-## The pipeline — Groom → Build → Promote
+## The pipeline — Groom → Build → Promote (retired, kept for reference)
 
 The owner's only manual authoring job is appending a plain-language block to
 `feature-requests/FEATURE_REQUESTS.md` with `status: new`. Everything downstream is automated:

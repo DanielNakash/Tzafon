@@ -5,7 +5,7 @@ thesis: the app is a compass that keeps you pointed at a chosen direction, wirin
 down to today's action. It is built to help one person **plan things, actually do them, hold
 habits, and move in a chosen direction** — and to *feel* that progress as identity, not score.
 
-- **Version:** 2.14.0 (built on `today-widget`, awaiting the owner's verification; 2.13.0 is approved and in use) — see [`CHANGELOG.md`](CHANGELOG.md)
+- **Version:** 2.14.0 — see [`CHANGELOG.md`](CHANGELOG.md)
 - **Platform:** Native Android — Kotlin + Jetpack Compose, Material 3 ("Den" theme)
 - **Application ID:** `com.thefoxworks.tzafon` (brand: *The Fox Works*)
 - **SDK levels:** compileSdk 37 · targetSdk 36 · minSdk 26
