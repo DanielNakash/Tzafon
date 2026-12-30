@@ -25,8 +25,7 @@ android/.kotlin/
 .build-shots/
 .tz-screenshots/
 
-# Pipeline / local build artifacts (not part of the source of record)
-PIPELINE_LOG.md
+# Local scratch and build artifacts (not part of the source of record)
 scratch/
 android/gradle/gradle-daemon-jvm.properties
 
@@ -44,3 +43,9 @@ NON COMMIT/
 # Cloud-drive sync temp folders — never committed
 .tmp.drivedownload/
 .tmp.driveupload/
+
+# Leftovers of the removed feature-request pipeline. Clones made before December 2026 may still
+# hold feature-requests/ (its .env holds a Claude token, plus run logs and built APKs) and a
+# PIPELINE_LOG.md. Keep them out of git until they are deleted by hand.
+feature-requests/
+PIPELINE_LOG.md
